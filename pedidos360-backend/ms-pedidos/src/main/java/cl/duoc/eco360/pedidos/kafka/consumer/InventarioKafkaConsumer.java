@@ -12,6 +12,7 @@ import org.springframework.stereotype.Component;
 
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Validator;
+import org.springframework.beans.factory.annotation.Value;
 
 import tools.jackson.databind.json.JsonMapper;
 
@@ -31,6 +32,9 @@ public class InventarioKafkaConsumer {
         this.jsonMapper = JsonMapper.builder().build();
         this.validator = validator;
     }
+
+    @Value("${eco360.kafka.test.failures-enabled:false}")
+        private boolean pruebasErroresHabilitadas;
 
     @KafkaListener(
         topics = "${eco360.kafka.topics.inventario}",
@@ -54,6 +58,11 @@ public class InventarioKafkaConsumer {
 
         // 2. Validar DTO
         validar(evento);
+
+        // Simulacion controlada de error de procesamiento
+        if (pruebasErroresHabilitadas && "FALLO_KAFKA_TEST".equals(evento.producto())) {
+                throw new IllegalStateException( "Fallo temporal simulado en consumidor de inventario" );
+        }
 
         // 3. Procesar segun el tipo de evento
         switch (evento.tipoEvento()) {

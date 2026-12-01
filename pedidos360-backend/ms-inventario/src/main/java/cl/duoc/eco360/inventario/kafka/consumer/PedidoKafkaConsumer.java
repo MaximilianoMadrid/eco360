@@ -9,6 +9,7 @@ import org.slf4j.LoggerFactory;
 
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Component;
+import org.springframework.beans.factory.annotation.Value;
 
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Validator;
@@ -32,6 +33,9 @@ public class PedidoKafkaConsumer {
         this.validator = validator;
     }
 
+    @Value("${eco360.kafka.test.failures-enabled:false}")
+    private boolean pruebasErroresHabilitadas;
+
     @KafkaListener(
         topics = "${eco360.kafka.topics.pedidos}",
         groupId = "${spring.kafka.consumer.group-id}"
@@ -54,6 +58,11 @@ public class PedidoKafkaConsumer {
 
         // 2. Validar DTO
         validar(evento);
+
+        // Simulacion controlada de error de procesamiento
+        if (pruebasErroresHabilitadas && "FALLO_KAFKA_TEST".equals(evento.producto())) {
+            throw new IllegalStateException("Fallo temporal simulado en consumidor de pedidos");
+        }
 
         // 3. Procesar segun el tipo de evento
         switch (evento.tipoEvento()) {
