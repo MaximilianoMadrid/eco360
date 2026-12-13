@@ -8,7 +8,7 @@ set -euo pipefail
 
 cd "$(dirname "${BASH_SOURCE[0]}")"
 
-BOOTSTRAP="kafka1:29092,kafka2:29092"
+BOOTSTRAP="kafka1:29092,kafka2:29092,kafka3:29092"
 CONTAINER="eco360-kafka1"
 TOPIC="eco360-lab-carga"
 
@@ -37,7 +37,8 @@ docker exec "$CONTAINER" kafka-topics \
   --if-not-exists \
   --topic "$TOPIC" \
   --partitions 3 \
-  --replication-factor 2
+  --replication-factor 3 \
+  --config min.insync.replicas=2
 
 echo ""
 echo "Configurando retencion de 24 horas..."
@@ -47,7 +48,7 @@ docker exec "$CONTAINER" kafka-configs \
   --entity-type topics \
   --entity-name "$TOPIC" \
   --alter \
-  --add-config "retention.ms=86400000,cleanup.policy=delete"
+    --add-config "retention.ms=86400000,cleanup.policy=delete,min.insync.replicas=2,unclean.leader.election.enable=false"
 
 echo ""
 echo "Verificando configuracion del topic..."
