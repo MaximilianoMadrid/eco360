@@ -1,0 +1,75 @@
+name: eco360-rabbitmq-aws
+
+x-rabbit-common: &rabbit-common
+  image: rabbitmq:4-management
+  restart: unless-stopped
+  user: "0:0"
+  environment:
+    RABBITMQ_DEFAULT_USER: eco360
+    RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:?Password requerida}
+  entrypoint:
+    - /bin/sh
+    - -ec
+  command:
+    - |
+      install -o rabbitmq -g rabbitmq -m 400 \
+        /run/secrets/erlang_cookie \
+        /var/lib/rabbitmq/.erlang.cookie
+      exec docker-entrypoint.sh rabbitmq-server
+  secrets:
+    - erlang_cookie
+  healthcheck:
+    test: ["CMD-SHELL", "gosu rabbitmq rabbitmq-diagnostics -q check_running"]
+    interval: 15s
+    timeout: 10s
+    retries: 15
+    start_period: 60s
+  networks:
+    - rabbitmq-network
+
+services:
+  rabbit1:
+    <<: *rabbit-common
+    container_name: eco360-rabbit1
+    hostname: rabbit1
+    ports:
+      - "127.0.0.1:5672:5672"
+      - "127.0.0.1:15672:15672"
+    volumes:
+      - rabbit1_data:/var/lib/rabbitmq
+      - ./rabbitmq-cluster.conf:/etc/rabbitmq/conf.d/20-cluster.conf:ro
+
+  rabbit2:
+    <<: *rabbit-common
+    container_name: eco360-rabbit2
+    hostname: rabbit2
+    depends_on:
+      rabbit1:
+        condition: service_healthy
+    volumes:
+      - rabbit2_data:/var/lib/rabbitmq
+      - ./rabbitmq-cluster.conf:/etc/rabbitmq/conf.d/20-cluster.conf:ro
+
+  rabbit3:
+    <<: *rabbit-common
+    container_name: eco360-rabbit3
+    hostname: rabbit3
+    depends_on:
+      rabbit1:
+        condition: service_healthy
+    volumes:
+      - rabbit3_data:/var/lib/rabbitmq
+      - ./rabbitmq-cluster.conf:/etc/rabbitmq/conf.d/20-cluster.conf:ro
+
+networks:
+  rabbitmq-network:
+    driver: bridge
+
+volumes:
+  rabbit1_data:
+  rabbit2_data:
+  rabbit3_data:
+
+secrets:
+  erlang_cookie:
+    file: ./.rabbitmq-cookie
