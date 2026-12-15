@@ -6,18 +6,18 @@ export const appEnv = {
   // SELECTOR DE ENTORNO
   // ==========================================
 
-  entorno: 'local' as Entorno,
+  entorno: 'aws' as Entorno,
 
   // ==========================================
   // AMAZON COGNITO
   // ==========================================
 
-  userPoolId: 'us-east-1_IxZrBeOoF',
+  userPoolId: 'us-east-1_ZbdecCMVm',
 
-  userPoolClientId: '2n3j0lvgbeqfbclq12hn5bogff',
+  userPoolClientId: '3rvtg66jlkca591u388mcenbbn',
 
   cognitoDomain:
-    'us-east-1ixzrbeoof.auth.us-east-1.amazoncognito.com',
+    'us-east-1zbdeccmvm.auth.us-east-1.amazoncognito.com',
 
   customScopes: [
     'rs-api-pedidos/pedidos-read',
@@ -30,9 +30,7 @@ export const appEnv = {
   // CONFIGURACION AWS
   // ==========================================
 
-  apiGatewayBaseUrl:
-    'https://cw08s1ilad.execute-api.us-east-1.amazonaws.com/test',
-
+apiGatewayBaseUrl: 'https://7z8h6wcpfk.execute-api.us-east-1.amazonaws.com/test',
   // ==========================================
   // CONFIGURACION LOCAL
   // ==========================================
